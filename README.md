@@ -124,3 +124,35 @@ wordrun/
   js/app.js           — экраны, HUD, управление
   img/words|worlds|bosses — сюда класть сгенерированные картинки
 ```
+
+## 🏰 Zamek Wiedzy — подготовка к sprawdzian (польский язык и природа, 3 класс)
+
+Всё на польском. Ребёнок — паж, который проходит комнаты замка, собирает звёзды и ключи, растёт в ранге (Paź → Giermek → Rycerz → Strażnik Zamku → Mistrz Wiedzy) и в финале побеждает дракона. Темы и примеры — из материалов к sprawdzian półroczny (15 grudnia).
+
+| Комната | Тема | Задания |
+|---|---|---|
+| 📜 Biblioteka | Czytanie ze zrozumieniem | 4 текста: вопросы, P/F, T/N (информация или догадка), порядок событий; текст всегда под рукой и читается вслух |
+| 🏷️ Sala Nazw | Rzeczownik i czasownik | тап по словам в предложении, «rzeczownik czy czasownik?» |
+| 🏰 Komnata Rycerska | zamek, komnata, dziedziniec | определения, значения слова «zamek» |
+| 🧩 Pracownia Zdań | Rozwijanie zdań | собрать развёрнутое предложение из ответов на jaki? gdzie? kiedy?…, «на какой вопрос отвечает слово» |
+| ✒️ Wieża Ortografii | ó, u, rz, ż, sz | вставь букву, «dlaczego tak piszemy?», проверочное слово, найди ошибки в предложении |
+| 👂 Echo Dyktanda | диктант | польский голос диктует слово (можно медленно), ввод с экранными ą ć ę ł ń ó ś ź ż |
+| 🌳 Ogród Rodzin | rodzina wyrazów, zdrobnienia | лишнее слово, слово из семьи, выбрать или написать zdrobnienie |
+| ⏳ Zegar Czasów | czasy czasownika | определить время, поменять время, разложить глаголы |
+| 🦊 Leśna Komnata | zwierzęta | разложить по roślinożerne / mięsożerne / wszystkożerne, описания |
+| 🔤 Galeria Alfabetu | kolejność alfabetyczna | расставить слова (польский алфавит: ł после l, ż после z), какая буква раньше |
+| ❓ Sala Pytań | pytania do podkreślonego wyrazu | выбрать вопрос к подчёркнутому слову |
+
+- **Nauka** в каждой комнате — правило с примерами (по нажатию читается вслух), **Ćwiczenia** — 10 заданий с пояснением после каждого ответа.
+- **🐉 Pokonaj Smoka** — пробная контрольная: ~23 задания из всех комнат, без подсказок по ходу, удары мечом по дракону, в конце школьная оценка 1–6 и разбор ошибок.
+- **🔁 Powtórka błędów** — задания, где были ошибки; ошибочные задания вообще попадаются чаще.
+- Прогресс — в `localStorage` (`zamek.v1`).
+
+```
+zamek/
+  index.html, css/style.css, manifest.webmanifest, img/icon.svg
+  js/data.js    — банк заданий и правил (тексты, слова, предложения)
+  js/engine.js  — генерация и проверка заданий, польский алфавит, оценки (тесты: tests/unit/zamek.test.js)
+  js/sound.js   — звуки и польский голос (speechSynthesis)
+  js/app.js     — экраны и задания
+```

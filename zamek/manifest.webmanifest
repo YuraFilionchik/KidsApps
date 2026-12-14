@@ -1,0 +1,13 @@
+{
+  "name": "Zamek Wiedzy",
+  "short_name": "Zamek Wiedzy",
+  "description": "Powtórka do sprawdzianu w klasie 3",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5ecd7",
+  "theme_color": "#5b21b6",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
