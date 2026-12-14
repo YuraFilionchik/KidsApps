@@ -71,6 +71,7 @@ button:disabled { cursor: default; }
 .castle-art { font-size: 4.2rem; line-height: 1; filter: drop-shadow(0 6px 0 rgba(91,33,182,.25)); animation: pop .4s ease-out; }
 .hero h1 { margin: 4px 0 0; font-size: 2.2rem; font-weight: 900; color: var(--royal-d); letter-spacing: .5px; }
 .hero p { margin: 0 0 10px; color: var(--muted); }
+.hero .tag3c { display: inline-block; background: var(--royal); color: #fff; border-radius: 99px; padding: 4px 14px; font-size: 1rem; box-shadow: 0 3px 0 var(--royal-d); }
 .rank { display: inline-flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 8px 14px; box-shadow: 0 4px 0 #e2d3b3; text-align: left; }
 .rank > span { font-size: 1.9rem; }
 .rank b { display: block; font-size: 1.1rem; color: var(--royal); }

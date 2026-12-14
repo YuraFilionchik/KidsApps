@@ -76,7 +76,7 @@ function showCastle() {
     <header class="hero">
       <div class="castle-art">🏰</div>
       <h1>Zamek Wiedzy</h1>
-      <p>Sprawdzian półroczny · klasa 3</p>
+      <p class="tag3c">Sprawdzian dla 3C · półroczny</p>
       <div class="rank"><span>${r.icon}</span><div><b>${r.name}</b><small>${r.total} ⭐ · ${toNext}</small></div></div>
     </header>
     <button class="dragon-card" data-act="exam">
