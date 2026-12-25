@@ -113,6 +113,8 @@ h2 { font-size: 1.05rem; font-weight: 900; }
 /* Комната */
 .scene { position: relative; overflow: hidden; border-radius: 24px; padding: 14px; min-height: 480px; background: linear-gradient(170deg, var(--a), var(--b)); display: flex; flex-direction: column; }
 .scene > *:not(.room-bg) { position: relative; }
+/* в задании фон бледный: иначе нарисованная кровать спорит с той, под которой надо искать */
+.scene .room-bg img { opacity: .38; filter: blur(2px); transform: scale(1.03); }
 .ask { text-align: center; margin: 0; }
 .ask h2 { color: var(--muted); font-size: .95rem; margin-bottom: 4px; }
 .listen .chip { font-size: .92rem; }
@@ -140,15 +142,15 @@ h2 { font-size: 1.05rem; font-weight: 900; }
 .f-wardrobe .s-next-to, .f-chair .s-next-to { left: 78%; }
 /* «на» — метка целиком стоит на поверхности; «за» — мебель проходит прямо по метке */
 .f-bed .s-on { left: 58%; top: 40%; }
-.f-table .s-on { left: 58%; top: 34%; }
+.f-table .s-on { left: 60%; top: 26%; }
 .f-chair .s-on { left: 50%; top: 40%; }
-.f-box .s-on { left: 45%; top: 30%; }
-.f-wardrobe .s-on { left: 45%; top: 20%; }
+.f-box .s-on { left: 45%; top: 16%; }
+.f-wardrobe .s-on { left: 45%; top: 15%; }
 .s-behind { z-index: 1; }
 .f-bed .s-behind { left: 31%; top: 43%; }
-.f-table .s-behind { left: 29%; top: 46%; }
+.f-table .s-behind { left: 27%; top: 34%; }
 .f-chair .s-behind { left: 32%; top: 37%; }
-.f-box .s-behind { left: 19%; top: 46%; }
+.f-box .s-behind { left: 12%; top: 42%; }
 .f-wardrobe .s-behind { left: 24%; top: 40%; }
 
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 250px; margin: 0 auto; padding: 14px; background: #26305e; border-radius: 22px; }
@@ -222,6 +224,9 @@ h2 { font-size: 1.05rem; font-weight: 900; }
 .price.no { opacity: .65; }
 .opt .price { font-size: .85rem; color: #7c4a03; }
 .swatch { width: 90px; height: 70px; border-radius: 14px; background: linear-gradient(var(--wall) 0 58%, var(--floor) 58%); margin-bottom: 4px; }
+.swatch { position: relative; overflow: hidden; }
+.good .swatch .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.swatch img { object-fit: cover; }
 
 .me-view { text-align: center; }
 .me-view .astro.big { width: 150px; margin: 0 auto; }

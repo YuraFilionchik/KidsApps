@@ -110,7 +110,7 @@ const SD_CASES_PER_CHAPTER = 5;
 // Каюта: place — floor (стоит на полу), wall (висит на стене), rug (лежит под всем). w — ширина в % каюты.
 const SD_SHOP = [
   { id: 'bed', a: 'a', ru: 'кровать', pl: 'łóżko', e: '🛏️', price: 40, w: 34, place: 'floor' },
-  { id: 'chair', a: 'a', ru: 'стул', pl: 'krzesło', e: '🪑', price: 20, w: 16, place: 'floor' },
+  { id: 'chair', a: 'a', ru: 'стул', pl: 'krzesło', e: '🪑', price: 20, w: 26, place: 'floor' },
   { id: 'table', a: 'a', ru: 'стол', pl: 'stół', e: '🟫', price: 30, w: 28, place: 'floor' },
   { id: 'lamp', a: 'a', ru: 'лампа', pl: 'lampa', e: '💡', price: 25, w: 13, place: 'floor' },
   { id: 'plant', a: 'a', ru: 'растение', pl: 'roślina', e: '🪴', price: 20, w: 15, place: 'floor' },
@@ -119,20 +119,20 @@ const SD_SHOP = [
   { id: 'picture', a: 'a', ru: 'картина', pl: 'obraz', e: '🖼️', price: 25, w: 18, place: 'wall' },
   { id: 'window', a: 'a', ru: 'окно', pl: 'okno', e: '🪟', price: 40, w: 24, place: 'wall' },
   { id: 'mirror', a: 'a', ru: 'зеркало', pl: 'lustro', e: '🪞', price: 30, w: 15, place: 'wall' },
-  { id: 'sofa', a: 'a', ru: 'диван', pl: 'kanapa', e: '🛋️', price: 60, w: 34, place: 'floor' },
-  { id: 'wardrobe', a: 'a', ru: 'шкаф', pl: 'szafa', e: '🚪', price: 60, w: 22, place: 'floor' },
+  { id: 'sofa', a: 'a', ru: 'диван', pl: 'kanapa', e: '🛋️', price: 60, w: 38, place: 'floor' },
+  { id: 'wardrobe', a: 'a', ru: 'шкаф', pl: 'szafa', e: '🚪', price: 60, w: 34, place: 'floor' },
   { id: 'teddy bear', a: 'a', ru: 'плюшевый мишка', pl: 'miś', e: '🧸', price: 35, w: 13, place: 'floor' },
   { id: 'ball', a: 'a', ru: 'мяч', pl: 'piłka', e: '⚽', price: 20, w: 9, place: 'floor' },
   { id: 'cactus', a: 'a', ru: 'кактус', pl: 'kaktus', e: '🌵', price: 25, w: 11, place: 'floor' },
   { id: 'TV', a: 'a', ru: 'телевизор', pl: 'telewizor', e: '📺', price: 80, w: 22, place: 'floor' },
   { id: 'computer', a: 'a', ru: 'компьютер', pl: 'komputer', e: '🖥️', price: 90, w: 18, place: 'floor' },
-  { id: 'guitar', a: 'a', ru: 'гитара', pl: 'gitara', e: '🎸', price: 70, w: 13, place: 'floor' },
+  { id: 'guitar', a: 'a', ru: 'гитара', pl: 'gitara', e: '🎸', price: 70, w: 12, place: 'floor' },
   { id: 'drum', a: 'a', ru: 'барабан', pl: 'bęben', e: '🥁', price: 60, w: 17, place: 'floor' },
   { id: 'fish tank', a: 'a', ru: 'аквариум', pl: 'akwarium', e: '🐠', price: 100, w: 22, place: 'floor' },
   { id: 'telescope', a: 'a', ru: 'телескоп', pl: 'teleskop', e: '🔭', price: 110, w: 18, place: 'floor' },
   { id: 'cat', a: 'a', ru: 'кот', pl: 'kot', e: '🐈', price: 130, w: 15, place: 'floor' },
-  { id: 'robot', a: 'a', ru: 'робот', pl: 'robot', e: '🤖', price: 150, w: 17, place: 'floor' },
-  { id: 'rocket', a: 'a', ru: 'ракета', pl: 'rakieta', e: '🚀', price: 180, w: 20, place: 'floor' }
+  { id: 'robot', a: 'a', ru: 'робот', pl: 'robot', e: '🤖', price: 150, w: 15, place: 'floor' },
+  { id: 'rocket', a: 'a', ru: 'ракета', pl: 'rakieta', e: '🚀', price: 180, w: 16, place: 'floor' }
 ];
 
 // Обои каюты: рисуются в CSS, картинка img/cabin/<id>.png — если есть.

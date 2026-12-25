@@ -428,7 +428,7 @@ function showShop(keepScroll = false) {
   }).join('');
   const walls = D.SD_THEMES.map(x => {
     const own = st.themes.includes(x.id);
-    return `<div class="good"><span class="swatch" style="--wall:${x.wall};--floor:${x.floor}"></span><b lang="en">${x.en}</b>
+    return `<div class="good"><span class="swatch" style="--wall:${x.wall};--floor:${x.floor}">${SDArt.slot(`img/cabin/wall-${x.id}.png`, '')}</span><b lang="en">${x.en}</b>
       <button class="btn ${own ? 'soft' : 'buy'} small" data-act="theme" data-id="${x.id}" ${st.theme === x.id ? 'disabled' : ''}>${st.theme === x.id ? t('used') : own ? t('use') : `${t('buy')} ${price(false, x.price)}`}</button></div>`;
   }).join('');
   render(`
