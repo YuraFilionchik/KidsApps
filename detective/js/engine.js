@@ -5,7 +5,7 @@
 const SDE = (() => {
   const D = (typeof SD_COLORS !== 'undefined')
     ? { SD_COLORS, SD_HEADS, SD_ITEMS, SD_ROOMS, SD_MOODS, SD_NUMBERS, SD_NAMES, SD_FURNITURE, SD_CRIMES, SD_CHAPTERS,
-        SD_CASES_PER_CHAPTER, SD_SHOP, SD_THEMES, SD_WISHES, SD_RANKS, SD_DICT, SD_WORDBOOK, SD_UI }
+        SD_CASES_PER_CHAPTER, SD_SHOP, SD_THEMES, SD_WISHES, SD_RANKS, SD_TAUNTS, SD_DICT, SD_WORDBOOK, SD_UI }
     : require('./data.js');
 
   const byId = (list, id) => list.find(x => x.id === id);
@@ -102,7 +102,7 @@ const SDE = (() => {
   // Ровно n улик: вместе они указывают на одного, и без любой из них подозреваемых больше.
   function makeClues(ch, suspects, who, n, rng) {
     const all = candidates(ch, suspects, who).filter(c => suspects.some(s => !matches(s, c)));
-    for (let attempt = 0; attempt < 60; attempt++) {
+    for (let attempt = 0; attempt < 12; attempt++) {
       const clues = [];
       for (let i = 0; i < n; i++) {
         const rest = left(suspects, clues);
@@ -266,8 +266,39 @@ const SDE = (() => {
     if (task.type === 'box') return `the ${value} box`;
     if (task.type === 'find') return `the ${value}`;
     if (task.type === 'prep') return `${value} the ${task.furniture}`;
-    if (task.type === 'count') { const [n, it] = value.split(' '); return `${D.SD_NUMBERS[+n]} ${item(it).many}`; }
+    if (task.type === 'count') { const [n, it] = value.split(' '); return bagLabel(Array(+n).fill(it)); }
     return '';
+  }
+
+  // ---------- 3D: рюкзак, разговоры, куда идти ----------
+
+  const groups = bag => [...new Set(bag)].map(id => [id, bag.filter(x => x === id).length]);
+  // Что лежит в рюкзаке: «two apples and one egg».
+  const bagLabel = bag => groups(bag).map(([id, n]) => `${D.SD_NUMBERS[n]} ${n === 1 ? id : item(id).many}`).join(' and ');
+  // Ответ в том же виде, что и варианты задания count; смесь предметов верной не бывает.
+  const bagValue = bag => (groups(bag).length === 1 ? `${bag.length} ${bag[0]}` : `mix ${bagLabel(bag)}`);
+
+  const plLocTo = { kitchen: 'do kuchni', bedroom: 'do sypialni', bathroom: 'do łazienki', garden: 'do ogrodu', library: 'do biblioteki', gym: 'do sali gimnastycznej' };
+  const ruTo = { kitchen: 'на кухню', bedroom: 'в спальню', bathroom: 'в ванную', garden: 'в сад', library: 'в библиотеку', gym: 'в спортзал' };
+  const goText = id => ({ en: `Go to the ${id}.`, ru: `Иди ${ruTo[id]}.`, pl: `Idź ${plLocTo[id]}.` });
+  const TABLE_TEXT = { en: 'Go to the table and press the red button.', ru: 'Иди к столу и нажми красную кнопку.', pl: 'Idź do stołu i naciśnij czerwony przycisk.' };
+  const catchText = name => ({ en: `Catch ${name}!`, ru: `Поймай: ${name}!`, pl: `Złap: ${name}!` });
+
+  // Что подозреваемый говорит о себе: по одной правде за разговор, по кругу.
+  function sayLines(s, kinds) {
+    const girl = s.g === 'girl';
+    const out = [{ en: `Hi! I am ${s.name}.`, ru: `Привет! Я ${s.name}.`, pl: `Cześć! Jestem ${s.name}.` }];
+    const c = color(s.color);
+    if (kinds.includes('color')) out.push({ en: `I have ${an(s.color)} ${s.color} suit.`, ru: `У меня ${c.ru} скафандр.`, pl: `Mam ${c.pl} skafander.` });
+    for (const [k, find] of [['head', head], ['item', item]]) {
+      if (kinds.includes(k) && s[k]) { const x = find(s[k]); out.push({ en: `I have ${x.a} ${x.id}.`, ru: `У меня ${x.ruAcc}.`, pl: `Mam ${x.plAcc}.` }); }
+    }
+    if (kinds.includes('glasses')) out.push(s.glasses ? { en: 'I have glasses.', ru: 'У меня очки.', pl: 'Mam okulary.' } : { en: "I don't have glasses.", ru: 'У меня нет очков.', pl: 'Nie mam okularów.' });
+    if (kinds.includes('room') && s.room) { const x = room(s.room); out.push({ en: `I am in the ${x.id}.`, ru: `Я ${x.ruLoc}.`, pl: `Jestem ${x.plLoc}.` }); }
+    if (kinds.includes('mood')) { const x = mood(s.mood); out.push({ en: `I am ${x.id}.`, ru: `Я ${girl ? ruFem(x.ru) : x.ru}.`, pl: `Jestem ${girl ? plFem(x.pl) : x.pl}.` }); }
+    if (kinds.includes('stars') && s.stars) out.push({ en: `I have ${D.SD_NUMBERS[s.stars]} ${s.stars === 1 ? 'star' : 'stars'}.`, ru: `У меня ${numRu[s.stars]}.`, pl: `Mam ${numPlAcc[s.stars]}.` });
+    if (kinds.includes('gender')) out.push({ en: `I am a ${s.g}.`, ru: `Я ${girl ? 'девочка' : 'мальчик'}.`, pl: `Jestem ${girl ? 'dziewczynką' : 'chłopcem'}.` });
+    return out;
   }
 
   // ---------- Дело ----------
@@ -291,8 +322,10 @@ const SDE = (() => {
     for (let k = 0; k < 500; k++) {
       const suspects = makeSuspects(ch, info.suspects, rng);
       const culprit = Math.floor(rng() * suspects.length);
-      const clues = makeClues(ch, suspects, suspects[culprit], info.clues, rng);
+      // изредка нужного числа улик не подобрать: тогда хватит и на одну меньше, но дело будет всегда
+      const clues = makeClues(ch, suspects, suspects[culprit], k < 300 ? info.clues : info.clues - 1, rng);
       if (!clues) continue;
+      info.clues = clues.length;
       const rooms = sample(D.SD_ROOMS.map(r => r.id), clues.length, rng);
       const order = shuffle(ch.tasks, rng);
       let t = 0;
@@ -331,7 +364,7 @@ const SDE = (() => {
       themes: ['grey'], theme: 'grey',
       wish: null, wishes: 0,
       met: {}, weak: {},
-      settings: { sound: true, voice: true, lang: null }
+      settings: { sound: true, voice: true, lang: null, flat: false }   // flat — игра без 3D
     };
   }
 
@@ -453,7 +486,7 @@ const SDE = (() => {
   }
 
   return {
-    data: D, color, head, item, room, mood, furniture, thing, shuffle, pick, matches, left, clueText, whyNot, makeTask, wrongLabel, caseInfo, makeCase,
+    data: D, color, head, item, room, mood, furniture, thing, shuffle, pick, matches, left, clueText, whyNot, makeTask, wrongLabel, bagLabel, bagValue, goText, TABLE_TEXT, catchText, sayLines, caseInfo, makeCase,
     foundClues, accuse, caseStars, defaultState, normalizeState, finishCase, rank, parts, words, meet, isMet, recordWords, clampPos,
     buyThing, buyTheme, buyHead, newWish, wishText, grantWish, FULL, HEAD_PRICE, WISH_COINS
   };

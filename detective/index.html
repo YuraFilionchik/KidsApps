@@ -13,15 +13,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
 </head>
 <body>
+  <div id="world"></div>
+  <div id="stick" hidden><i></i></div>
   <main id="app"></main>
+  <div id="boot"><img src="img/cover.jpg" alt=""><h1 lang="en">Space Detective</h1><p><i></i><b></b></p></div>
   <div id="toast" role="status"></div>
   <noscript>Do gry potrzebny jest włączony JavaScript.</noscript>
   <script src="js/data.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/art.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/play3d.js"></script>
+  <script type="module" src="js/world/main.js" onerror="window.dispatchEvent(new Event('sdworld-fail'))"></script>
 </body>
 </html>

@@ -70,6 +70,14 @@ test('у каждого слова в игре есть перевод', () => {
     c.tasks.forEach(t => texts.add(t.text.en));
   }
   D.SD_CRIMES.forEach(c => { texts.add(c.en); texts.add(c.sorry.en); });
+  D.SD_ROOMS.forEach(r => texts.add(S.goText(r.id).en));
+  texts.add(S.TABLE_TEXT.en);
+  texts.add('Open. Take. Look. Talk. Press. Jump. Give.');
+  D.SD_TAUNTS.forEach(x => texts.add(x.en));
+  for (const c of cases) c.suspects.forEach(s => S.sayLines(s, D.SD_CHAPTERS[c.info.ch].kinds).slice(1).forEach(l => {
+    texts.add(l.en);
+    for (const k of ['en', 'ru', 'pl']) assert.ok(l[k] && !/undefined|null/.test(l[k]), l[k]);
+  }));
   D.SD_SHOP.forEach(t => D.SD_WISHES.forEach((_, i) => texts.add(S.wishText({ id: t.id, t: i }).en)));
   D.SD_WORDBOOK.forEach(g => g.words.forEach(w => texts.add(w)));
   const missing = new Set([...texts].flatMap(inDict));
@@ -183,15 +191,47 @@ test('IMAGES.md перечисляет ровно те картинки, кот�
   const listed = [];
   let dir = '';
   for (const line of md.split('\n')) {
-    const h = line.match(/^## .*`detective\/img\/(\w+)\//);
-    if (h) dir = h[1];
-    const f = line.match(/^\| `([^`]+\.png)`/);
-    if (f) listed.push(`${dir}/${f[1]}`);
+    const h = line.match(/^## .*`detective\/img\/(\w+\/)?</);
+    if (h) dir = h[1] || '';
+    const f = line.match(/^\| `([^`]+\.(?:png|jpg))`/);
+    if (f) listed.push(`${dir}${f[1]}`);
   }
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const furn = D.SD_FURNITURE.map(f => f.id);
-  const need = ['captain/happy.png', 'captain/worried.png', ...D.SD_ROOMS.map(r => `rooms/${r.id}.png`), ...furn.map(f => `furniture/${f}.png`),
+  const rooms = D.SD_ROOMS.map(r => r.id);
+  const icons = ['take', 'look', 'open', 'talk', 'jump', 'press', 'tablet', 'map', 'siren', 'crystal', 'clue', 'catch', 'cabin', 'hero', 'words'];
+  const need = ['cover.jpg', ...['happy', 'worried', 'think', 'point', 'cheer', 'wow'].map(m => `captain/${m}.png`), ...icons.map(i => `icons/${i}.png`),
+    ...[...rooms, 'hall', 'hangar'].map(r => `3d/floor-${r}.jpg`), ...[...rooms, 'hall'].flatMap(r => [`3d/wall-${r}.jpg`, `3d/poster-${r}-1.jpg`, `3d/poster-${r}-2.jpg`]),
+    '3d/sky.jpg', '3d/planet-1.png', '3d/planet-2.png',
+    ...D.SD_ROOMS.map(r => `rooms/${r.id}.png`), ...furn.map(f => `furniture/${f}.png`),
     ...D.SD_SHOP.filter(t => !furn.includes(t.id)).map(t => `cabin/${slug(t.id)}.png`), ...D.SD_THEMES.map(t => `cabin/wall-${t.id}.png`), ...D.SD_CHAPTERS.map(c => `parts/${c.part}.png`)];
   assert.deepEqual(listed.sort(), need.sort());
   assert.ok(md.includes(`**${need.length} картин`), `всего ${need.length}`);
+  const lost = need.filter(f => !fs.existsSync(path.join(__dirname, '../../detective/img', f)));
+  assert.deepEqual(lost, []);
+});
+
+test('дело собирается всегда, даже когда улик не хватает', () => {
+  for (let k = 0; k < 400; k++) {
+    const c = S.makeCase(1);
+    assert.equal(S.left(c.suspects, c.clues).length, 1);
+    assert.equal(c.tasks.length, c.info.clues);
+  }
+});
+
+test('рюкзак: ответ совпадает с заданием, смесь — никогда', () => {
+  assert.equal(S.bagValue(['apple', 'apple', 'apple']), '3 apple');
+  assert.equal(S.bagLabel(['apple', 'apple', 'egg']), 'two apples and one egg');
+  for (const c of cases) for (const t of c.tasks.filter(x => x.type === 'count')) {
+    const [n, it] = t.ans.split(' ');
+    assert.equal(S.bagValue(Array(+n).fill(it)), t.ans);
+    assert.notEqual(S.bagValue([...Array(+n - 1).fill(it), it === 'egg' ? 'bag' : 'egg']), t.ans);
+  }
+});
+
+test('подозреваемые говорят о себе правду теми же словами, что и улики', () => {
+  const s = { name: 'Mia', g: 'girl', color: 'orange', head: 'bow', glasses: false, item: 'apple', room: 'gym', mood: 'sad', stars: 2 };
+  assert.deepEqual(S.sayLines(s, D.SD_CHAPTERS[5].kinds).map(l => l.en), ['Hi! I am Mia.', 'I have an orange suit.', 'I have a bow.', 'I have an apple.',
+    "I don't have glasses.", 'I am in the gym.', 'I am sad.', 'I have two stars.', 'I am a girl.']);
+  assert.equal(S.sayLines(s, ['mood'])[1].pl, 'Jestem smutna.');
 });

@@ -93,6 +93,8 @@ const SDSound = (() => {
     good() { seq([784, 1175], 0.08, 0.2, { type: 'triangle' }); },
     bad() { tone(300, 0, 0.18, { vol: 0.1, to: 210 }); },
     clue() { seq([659, 784, 988, 1319], 0.09, 0.28, { type: 'triangle' }); },
+    jump() { tone(280, 0, 0.16, { type: 'triangle', vol: 0.06, to: 560 }); },
+    pop() { tone(520, 0, 0.09, { type: 'triangle', vol: 0.08, to: 780 }); },
     cross() { tone(240, 0, 0.09, { type: 'square', vol: 0.04, to: 160 }); },
     alarm() { seq([440, 330, 440, 330], 0.18, 0.18, { type: 'square', vol: 0.04 }); },
     coin() { seq([988, 1319], 0.07, 0.18, { type: 'square', vol: 0.05 }); },

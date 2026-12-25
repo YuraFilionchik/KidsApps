@@ -4,6 +4,7 @@
 const app = document.getElementById('app');
 const KEY = 'detective.v1';
 let st = null;
+let W = null;         // 3D-мир; null — играем на плоских экранах
 let task = null;      // задание в открытой комнате: { i, wrong, hidden, picked, code, done }
 let cabinSel = null;  // выбранная вещь в каюте
 let shopTab = 'things';
@@ -39,7 +40,9 @@ function applySettings() {
 
 function render(html, cls = '') {
   closeTip();
-  app.className = cls;
+  // в 3D обычные экраны ложатся поверх станции, а сама она замирает
+  if (W && !cls) W.view('idle');
+  app.className = W ? cls || 'over' : cls;
   app.innerHTML = html;
   SDArt.hydrate(app);
   window.scrollTo(0, 0);
@@ -105,6 +108,7 @@ const meAstro = cls => SDArt.astronaut({ ...st.me, name: 'me', g: 'boy', mood: '
 function showHome() {
   task = null;
   SDSound.stop();
+  if (W) { SD3.home(); return; }
   const r = SDE.rank(st);
   const info = SDE.caseInfo(st.done);
   const ch = D.SD_CHAPTERS[info.ch];
@@ -130,6 +134,7 @@ function showHome() {
       <button class="chip ${st.settings.sound ? 'on' : ''}" data-act="toggle" data-k="sound">🔔 ${t('sound')}</button>
       <button class="chip ${st.settings.voice ? 'on' : ''}" data-act="toggle" data-k="voice">🗣️ ${t('voice')}</button>
       <button class="chip" data-act="lang">${lang() === 'ru' ? '🇷🇺 Русский' : '🇵🇱 Polski'}</button>
+      <button class="chip" data-act="flat">🎮 3D</button>
     </div>
     <p class="note" id="voice-note" hidden>${t('noVoice')}</p>`);
   // список голосов приходит не сразу
@@ -139,11 +144,13 @@ function showHome() {
 // ---------- Дело ----------
 
 function play() {
+  if (st.cur && st.cur.solved) { showSolved(); return; }
   if (st.cur) { showStation(); return; }
   st.cur = SDE.makeCase(st.done, Math.random, st.weak);
   const cs = st.cur, crime = D.SD_CRIMES[cs.crime];
   save();
   SDSound.alarm();
+  if (W) { SD3.intro(crime); return; }
   render(`
     ${topbar('home', `${t('case_')} ${cs.info.num}`)}
     <section class="panel intro">
@@ -162,6 +169,7 @@ const tabs = on => `<nav class="tabs">
   <button class="${on === 'board' ? 'on' : ''}" data-act="board">👥 ${t('crew')} <em>${st.cur.found.length}/${st.cur.clues.length}</em></button></nav>`;
 
 function showStation() {
+  if (W) { SD3.explore(); return; }
   const cs = st.cur;
   task = null;
   const all = cs.found.length === cs.clues.length;
@@ -238,6 +246,7 @@ function answer(value) {
     const text = SDE.clueText(cs.clues[task.i]);
     SDSound.clue();
     save();
+    if (W) { SD3.solved(value, text); return; }
     setTimeout(() => showClue(text), 450);
     document.querySelector('.scene')?.classList.add('ok');
     return;
@@ -247,6 +256,7 @@ function answer(value) {
   const label = SDE.wrongLabel(tk, value);
   task.code = '';
   task.picked = [];
+  if (W) { SD3.wrong(value, label); return; }
   renderRoom(label ? t('wrongIs', `<b lang="en">${label}</b>`) : t('tryAgain'));
   document.querySelector('.play').classList.add('shake');
   if (label) setTimeout(() => SDSound.speak(label), 250);
@@ -286,10 +296,9 @@ function suspectCard(s, i, act, crossed) {
 
 function showBoard(keepScroll = false) {
   const cs = st.cur, y = window.scrollY;
-  task = null;
+  if (!W) task = null;
   render(`
-    ${topbar('home', `${t('case_')} ${cs.info.num}`)}
-    ${tabs('board')}
+    ${W ? topbar('station', `${t('case_')} ${cs.info.num}`) : topbar('home', `${t('case_')} ${cs.info.num}`) + tabs('board')}
     <section class="panel clues"><h2>🔎 ${t('clues')}</h2>${clueList()}</section>
     ${st.done < 4 ? `<p class="lead">${t('crossHint')}</p>` : ''}
     <div class="suspects">${cs.suspects.map((s, i) => suspectCard(s, i, 'cross', cs.crossed.includes(i))).join('')}</div>
@@ -300,6 +309,7 @@ function showBoard(keepScroll = false) {
 
 function showMeeting() {
   const cs = st.cur;
+  if (W) { SD3.meeting(); return; }
   render(`
     ${topbar('board', t('whoIsIt'))}
     <section class="panel clues">${clueList()}</section>
@@ -316,11 +326,11 @@ function askAccuse(i) {
 function accuse(i) {
   const cs = st.cur, s = cs.suspects[i];
   const r = SDE.accuse(cs, i);
-  if (r.ok) { showSolved(); return; }
+  if (r.ok) { save(); if (W) SD3.chase(i); else showSolved(); return; }
   SDSound.bad();
   save();
-  showBoard();
-  if (!r.why) { modal(`${SDArt.astronaut(s, 'big')}<h2>${t('notEnough', s.name)}</h2><button class="btn main" data-act="close"><b>${t('ok')}</b></button>`); return; }
+  if (W) SD3.meeting(); else showBoard();
+  if (!r.why) { modal(`${SDArt.captain('think', 'mid')}<h2>${t('notEnough', s.name)}</h2><button class="btn main" data-act="close"><b>${t('ok')}</b></button>`); return; }
   modal(`${SDArt.astronaut(s, 'big')}<h2>${t('notHim', s.name)}</h2>
     ${en(SDE.clueText(r.why.clue).en)}${en(r.why.fact.en, 'but')}<small class="tr">${r.why.fact[lang()]}</small>
     <button class="btn main" data-act="close"><b>${t('ok')}</b></button>`);
@@ -337,7 +347,7 @@ function showSolved() {
   render(`
     ${topbar('home', t('solved'))}
     <section class="panel solved">
-      <div class="hero-row">${SDArt.astronaut({ ...s, mood: 'sad' }, 'big')}${SDArt.word(crime.img, crime.e, 'crime')}</div>
+      <div class="hero-row">${SDArt.astronaut({ ...s, mood: 'sad' }, 'big')}${SDArt.word(crime.img, crime.e, 'crime')}${SDArt.captain('cheer')}</div>
       <div class="bubble">${en(sorry.en)}<small class="tr">${tr}</small></div>
       <ul class="flags">${['s1', 's2', 's3'].map((k, i) => `<li class="${r.flags[i] ? 'yes' : ''}">⭐ ${t(k)}</li>`).join('')}</ul>
       <p class="reward">${t('reward')}: <b>+${r.coins} 🪙</b></p>
@@ -347,6 +357,7 @@ function showSolved() {
       <button class="btn soft" data-act="cabin">🛋️ ${t('toCabin')}</button>
     </section>`);
   save();
+  if (W) W.view('pause');
   setTimeout(() => SDSound.speak(sorry.en), 900);
 }
 
@@ -358,7 +369,7 @@ function showCabin() {
   const placed = Object.entries(st.items).filter(([, v]) => v.on);
   const me = st.mePos || { x: 50, y: 74 };
   const z = (id, y) => { const p = SDE.thing(id).place; return p === 'wall' ? 1 : p === 'rug' ? 2 : 10 + Math.round(y); };
-  const w = st.wish;
+  if (W) { SD3.cabin(); return; }
   render(`
     ${topbar('home', `🛋️ ${t('cabin')}`)}
     <div class="cabin" id="cabin" style="--wall:${theme.wall};--floor:${theme.floor}">
@@ -368,10 +379,17 @@ function showCabin() {
       ${placed.length ? '' : `<p class="cabin-empty">${t('emptyCabin')}</p>`}
     </div>
     <div id="cabin-info">${cabinInfo()}</div>
-    ${w ? `<section class="panel guest"><div class="guest-who">${SDArt.astronaut({ name: w.who, g: D.SD_NAMES.girl.includes(w.who) ? 'girl' : 'boy', color: w.color, mood: 'happy' })}<b lang="en">${w.who}</b></div>
-      <div>${en(SDE.wishText(w).en)}<button class="btn soft" data-act="grant">${t('give')} +${SDE.WISH_COINS} 🪙</button></div></section>` : ''}
+    ${guestPanel()}
     <button class="btn main" data-act="shop"><b>🛒 ${t('shop')}</b></button>`);
   save();
+}
+
+function guestPanel() {
+  const w = st.wish;
+  if (!w) return '';
+  const who = `<b lang="en">${w.who}</b>`;
+  return `<section class="panel guest"><div class="guest-who">${SDArt.astronaut({ name: w.who, g: D.SD_NAMES.girl.includes(w.who) ? 'girl' : 'boy', color: w.color, mood: 'happy' })}${who}</div>
+      <div>${en(SDE.wishText(w).en)}<button class="btn soft" data-act="grant">${t('give')} +${SDE.WISH_COINS} 🪙</button></div></section>`;
 }
 
 function cabinInfo() {
@@ -455,16 +473,17 @@ function useThing(id) {
 
 // ---------- Герой и словарик ----------
 
-function showMe() {
-  render(`
-    ${topbar('home', t('me'))}
-    <section class="panel me-view">${meAstro('big')}
-      <h2>${t('colorOf')}</h2><div class="swatches">${D.SD_COLORS.map(c => `<button class="dotc ${st.me.color === c.id ? 'on' : ''}" style="background:${c.hex}" data-act="me-color" data-v="${c.id}" aria-label="${c.id}"></button>`).join('')}</div>
+const mePanel = () => `<h2>${t('colorOf')}</h2><div class="swatches">${D.SD_COLORS.map(c => `<button class="dotc ${st.me.color === c.id ? 'on' : ''}" style="background:${c.hex}" data-act="me-color" data-v="${c.id}" aria-label="${c.id}"></button>`).join('')}</div>
       <h2>${t('headOf')}</h2><div class="opts three">
         <button class="opt ${st.me.head ? '' : 'on'}" data-act="me-head" data-v="">${t('nothing')}</button>
         ${D.SD_HEADS.map(h => `<button class="opt ${st.me.head === h.id ? 'on' : ''}" data-act="me-head" data-v="${h.id}">${SDArt.headIcon(h.id)}<b lang="en">${h.id}</b>${st.heads.includes(h.id) ? '' : `<span class="price">🪙 ${SDE.HEAD_PRICE}</span>`}</button>`).join('')}
-        <button class="opt ${st.me.glasses ? 'on' : ''}" data-act="me-glasses"><span class="emoji">👓</span><b lang="en">glasses</b></button></div>
-    </section>`);
+        <button class="opt ${st.me.glasses ? 'on' : ''}" data-act="me-glasses"><span class="emoji">👓</span><b lang="en">glasses</b></button></div>`;
+
+function showMe() {
+  if (W) { SD3.me(); return; }
+  render(`
+    ${topbar('home', t('me'))}
+    <section class="panel me-view">${meAstro('big')}${mePanel()}</section>`);
 }
 
 function showWords() {
@@ -555,6 +574,7 @@ const actions = {
   slow: el => SDSound.speakSlow(el.dataset.say),
   word: el => showTip(el, el.dataset.w),
   toggle: el => { const k = el.dataset.k; st.settings[k] = !st.settings[k]; applySettings(); save(); showHome(); },
+  flat: () => { st.settings.flat = !st.settings.flat; save(); location.reload(); },
   lang: () => { st.settings.lang = lang() === 'ru' ? 'pl' : 'ru'; applySettings(); save(); showHome(); }
 };
 
@@ -562,10 +582,9 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.dataset.act !== 'word') closeTip();
   if (!el || el.disabled) return;
+  if (W && e.detail) el.blur();   // иначе пробел и Enter снова нажмут эту кнопку, а не управляют героем
   SDSound.unlock();
   actions[el.dataset.act]?.(el);
 });
 
-load();
-applySettings();
-showHome();
+// Запуск — в play3d.js: сначала пробуем 3D, без него открываем плоские экраны.

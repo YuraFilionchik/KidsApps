@@ -151,6 +151,12 @@ const SD_WISHES = [
   { en: 'I like your cabin! Can you show me {x}?', ru: 'Мне нравится твоя каюта! Покажешь мне вот что: {x}?', pl: 'Podoba mi się twoja kajuta! Pokażesz mi: {x}?' }
 ];
 
+// Что кричит предатель, когда выскальзывает в погоне.
+const SD_TAUNTS = [
+  { en: 'Too slow!', ru: 'Слишком медленно!', pl: 'Za wolno!' },
+  { en: "You can't catch me!", ru: 'Не поймаешь!', pl: 'Nie złapiesz mnie!' }
+];
+
 const SD_RANKS = [
   { min: 0, en: 'Cadet', ru: 'Кадет', pl: 'Kadet', e: '🎖️' },
   { min: 12, en: 'Detective', ru: 'Детектив', pl: 'Detektyw', e: '🔎' },
@@ -310,6 +316,19 @@ tank: бак (fish tank — аквариум) | zbiornik (fish tank – akwarium
 telescope: телескоп | teleskop
 robot: робот | robot
 rocket: ракета | rakieta
+go: иди | idź
+press: нажми | naciśnij
+button: кнопка | przycisk
+catch: поймай, поймать | złap, złapać
+can't: не можешь | nie możesz
+too: слишком | za, zbyt
+slow: медленный | wolny
+hi: привет | cześć
+am: (я) есть | jestem
+jump: прыгай | skacz
+talk: поговори | porozmawiaj
+give: отдай | oddaj
+sit: сядь | usiądź
 `.trim().split('\n').map(line => {
   const i = line.indexOf(':');
   const [ru, pl] = line.slice(i + 1).split(' | ');
@@ -401,12 +420,30 @@ const SD_UI = {
   leaveSaved: { ru: 'Дело сохранено', pl: 'Sprawa zapisana' },
   colorOf: { ru: 'Цвет', pl: 'Kolor' },
   headOf: { ru: 'На голове', pl: 'Na głowie' },
-  nothing: { ru: 'ничего', pl: 'nic' }
+  nothing: { ru: 'ничего', pl: 'nic' },
+  loading: { ru: 'Летим на станцию…', pl: 'Lecimy na stację…' },
+  chooseRoom: { ru: 'Нажми на комнату — герой пойдёт туда сам.', pl: 'Dotknij pokoju, a bohater sam tam pójdzie.' },
+  mapTitle: { ru: 'Карта', pl: 'Mapa' },
+  controls: { ru: 'Веди пальцем по экрану, чтобы идти. Или нажми на место.', pl: 'Przesuwaj palcem po ekranie, żeby iść. Albo dotknij miejsca.' },
+  controlsPc: { ru: 'Ходи стрелками или WASD, E — действие, пробел — прыжок.', pl: 'Chodź strzałkami lub WASD, E – akcja, spacja – skok.' },
+  countHint: { ru: 'Собери нужные вещи и встань на круг.', pl: 'Zbierz rzeczy i zanieś je na okrąg.' },
+  codeHint: { ru: 'Наступай на цифры и нажимай.', pl: 'Stań na cyfrze i naciśnij.' },
+  orderHint: { ru: 'Собирай слова по порядку.', pl: 'Zbieraj słowa po kolei.' },
+  bagEmpty: { ru: 'Рюкзак пустой. Сначала собери вещи.', pl: 'Plecak jest pusty. Najpierw zbierz rzeczy.' },
+  tapCrew: { ru: 'Нажми на того, кто предатель.', pl: 'Dotknij tego, kto jest oszustem.' },
+  runAway: { ru: 'Предатель убегает! Догони его!', pl: 'Oszust ucieka! Dogoń go!' },
+  caught: { ru: 'Попался!', pl: 'Mam cię!' },
+  goOn: { ru: 'Дальше', pl: 'Dalej' },
+  crossOut: { ru: 'Вычеркнуть', pl: 'Skreśl' },
+  uncross: { ru: 'Вернуть', pl: 'Przywróć' },
+  jump: { ru: 'Прыжок', pl: 'Skok' },
+  toMenu: { ru: 'Меню', pl: 'Menu' },
+  back: { ru: 'Назад', pl: 'Wstecz' }
 };
 
 if (typeof module !== 'undefined') {
   module.exports = {
     SD_COLORS, SD_HEADS, SD_ITEMS, SD_ROOMS, SD_MOODS, SD_NUMBERS, SD_NAMES, SD_FURNITURE, SD_CRIMES, SD_CHAPTERS,
-    SD_CASES_PER_CHAPTER, SD_SHOP, SD_THEMES, SD_WISHES, SD_RANKS, SD_DICT, SD_WORDBOOK, SD_UI
+    SD_CASES_PER_CHAPTER, SD_SHOP, SD_THEMES, SD_WISHES, SD_RANKS, SD_TAUNTS, SD_DICT, SD_WORDBOOK, SD_UI
   };
 }
